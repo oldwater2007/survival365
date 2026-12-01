@@ -2,7 +2,9 @@ package com.junseok.survival365.scenario.baghdad;
 
 import static com.junseok.survival365.config.ModConfig.warn;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** "baghdad" section of config/survival365.json (SPEC §9). */
@@ -19,6 +21,8 @@ public final class BaghdadConfig {
 	public int tntDropHeight = 40;
 	public int tntFuseAfterLanding = 10;
 	public int maxTntPerWave = 90;
+	/** Dimensions whose players get bombed. Ceiling dimensions (Nether) drop TNT from just under the roof. Bombs never hurt the dragon or end crystals. */
+	public List<String> bombardmentDimensions = new ArrayList<>(List.of("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"));
 
 	public int raidSpawnIntervalTicks = 100;
 	public int raidGroupSize = 2;
@@ -54,6 +58,7 @@ public final class BaghdadConfig {
 		if (tntSpacing < 1) tntSpacing = warn("baghdad.tntSpacing", d.tntSpacing);
 		if (tntDropHeight < 0) tntDropHeight = warn("baghdad.tntDropHeight", d.tntDropHeight);
 		if (tntFuseAfterLanding < 0) tntFuseAfterLanding = warn("baghdad.tntFuseAfterLanding", d.tntFuseAfterLanding);
+		if (bombardmentDimensions == null) bombardmentDimensions = warn("baghdad.bombardmentDimensions", d.bombardmentDimensions);
 		if (maxTntPerWave < 0) maxTntPerWave = warn("baghdad.maxTntPerWave", d.maxTntPerWave);
 		if (raidSpawnIntervalTicks < 1) raidSpawnIntervalTicks = warn("baghdad.raidSpawnIntervalTicks", d.raidSpawnIntervalTicks);
 		if (raidGroupSize < 0) raidGroupSize = warn("baghdad.raidGroupSize", d.raidGroupSize);

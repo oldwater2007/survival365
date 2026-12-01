@@ -110,6 +110,59 @@ public class Survival365ClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("s365_bombardment_falling");
 			context.waitTicks(60);
 			context.takeScreenshot("s365_bombardment_after");
+
+			// Nether: TNT must fall inside the player's cave, not on top of the bedrock roof.
+			String nether = "execute in minecraft:the_nether run ";
+			world.getServer().runCommand(nether + "tp @a 0.5 71 0.5");
+			context.waitTicks(40);
+			world.getServer().runCommand(nether + "fill -8 70 -8 8 70 8 minecraft:netherrack");
+			world.getServer().runCommand(nether + "fill -8 71 -8 8 85 8 minecraft:air");
+			world.getServer().runCommand(nether + "fill -8 86 -8 8 86 8 minecraft:netherrack");
+			world.getServer().runCommand(nether + "tp @a 0.5 71 0.5");
+			context.waitTicks(5);
+			world.getServer().runCommand("s365 phase bombardment");
+			context.waitTicks(5);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				check(player.level().dimension() == net.minecraft.world.level.Level.NETHER, "player is in the Nether");
+				var tnt = player.level().getEntitiesOfClass(PrimedTnt.class, player.getBoundingBox().inflate(16, 64, 16));
+				check(tnt.size() == 9, "one 3x3 wave of TNT in the Nether (" + tnt.size() + ")");
+				check(tnt.stream().allMatch(t -> t.getY() < 86), "Nether TNT spawned under the roof");
+			});
+			context.takeScreenshot("s365_nether_bombardment");
+
+			// End: bombs fall, but the dragon and end crystals in the blast zone survive.
+			String end = "execute in minecraft:the_end run ";
+			world.getServer().runCommand(end + "tp @a 200.5 81 0.5");
+			context.waitTicks(40);
+			world.getServer().runCommand(end + "fill 192 80 -8 208 80 8 minecraft:obsidian");
+			world.getServer().runCommand(end + "fill 192 81 -8 208 100 8 minecraft:air");
+			world.getServer().runCommand(end + "tp @a 200.5 81 0.5");
+			world.getServer().runCommand(end + "summon minecraft:end_crystal 204.5 81 4.5 {Tags:[\"s365test\"]}");
+			world.getServer().runCommand(end + "summon minecraft:ender_dragon 196.5 84 -3.5 {NoAI:1b,Tags:[\"s365test\"]}");
+			context.waitTicks(5);
+			world.getServer().runCommand("s365 phase bombardment");
+			context.waitTicks(5);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				check(player.level().dimension() == net.minecraft.world.level.Level.END, "player is in the End");
+				int tnt = player.level().getEntitiesOfClass(PrimedTnt.class, player.getBoundingBox().inflate(16, 64, 16)).size();
+				check(tnt == 9, "one 3x3 wave of TNT in the End (" + tnt + ")");
+			});
+			context.waitTicks(100);
+			world.getServer().runOnServer(server -> {
+				ServerLevel endLevel = server.getLevel(net.minecraft.world.level.Level.END);
+				var area = new net.minecraft.world.phys.AABB(180, 60, -20, 220, 110, 20);
+				check(endLevel.getEntitiesOfClass(PrimedTnt.class, area).isEmpty(), "End TNT has exploded");
+				var crystals = endLevel.getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EndCrystal.class, area,
+					e -> e.entityTags().contains("s365test"));
+				check(crystals.size() == 1, "end crystal survived the bombs");
+				var dragons = endLevel.getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EnderDragon.class, area,
+					e -> e.entityTags().contains("s365test"));
+				check(dragons.size() == 1 && dragons.getFirst().getHealth() == dragons.getFirst().getMaxHealth(),
+					"ender dragon took no bomb damage");
+			});
+			context.takeScreenshot("s365_end_bombardment");
 		}
 	}
 

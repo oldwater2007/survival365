@@ -13,6 +13,7 @@
 		"client": ["com.junseok.survival365.client.Survival365Client"]
 	},
 	"mixins": [
+		"survival365.mixins.json",
 		{
 			"config": "survival365.client.mixins.json",
 			"environment": "client"

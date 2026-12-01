@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import org.jspecify.annotations.Nullable;
 
@@ -71,12 +70,16 @@ public final class BaghdadScenario implements WorldScenario {
 		switch (cycle.phase()) {
 			case BOMBARDMENT -> {
 				if (into % (config.tntWaveIntervalSeconds * 20) == 0) {
-					TntBombardment.wave(server.overworld(), targets(server), config);
+					for (ServerLevel level : server.getAllLevels()) {
+						if (config.bombardmentDimensions.contains(level.dimension().identifier().toString())) {
+							TntBombardment.wave(level, targets(level), config);
+						}
+					}
 				}
 			}
 			case RAID -> {
 				if (into % config.raidSpawnIntervalTicks == 0) {
-					RaidSpawner.spawnRound(server.overworld(), targets(server), config);
+					RaidSpawner.spawnRound(server.overworld(), targets(server.overworld()), config);
 				}
 			}
 			default -> {
@@ -113,11 +116,11 @@ public final class BaghdadScenario implements WorldScenario {
 		updateBossBar();
 	}
 
-	/** Survival/adventure players who are alive and in the overworld. */
-	private static List<ServerPlayer> targets(MinecraftServer server) {
+	/** Survival/adventure players who are alive and in {@code level}. */
+	private static List<ServerPlayer> targets(ServerLevel level) {
 		List<ServerPlayer> result = new ArrayList<>();
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (player.level().dimension() == Level.OVERWORLD && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
+		for (ServerPlayer player : level.players()) {
+			if (player.isAlive() && !player.isSpectator() && !player.isCreative()) {
 				result.add(player);
 			}
 		}

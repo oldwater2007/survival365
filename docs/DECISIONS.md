@@ -36,3 +36,9 @@ SPEC에 없거나 26.3 API 때문에 SPEC과 달라진 부분을 한 줄씩 기�
 - 버전 비교는 태그의 `v`와 `-`/`+` 뒤를 버리고 점 단위 숫자로 비교한다. 조회 실패·404는 로그만 남긴다.
 - `config/survival365.json`의 `updates.checkForUpdates`로 끌 수 있다. 요청에는 버전 비교용 User-Agent 외 개인 정보를 보내지 않는다.
 - 릴리스는 GitHub Actions(`.github/workflows/build.yml`): `v*` 태그 푸시 시 `-Pversion=<태그>`로 빌드해 Release에 jar를 첨부한다.
+
+## 네더·엔드 폭격 (사용자 요청, 2026-12-01)
+- SPEC §7은 네더·엔드를 폭격 대상에서 제외했지만, 사용자 요청으로 `baghdad.bombardmentDimensions`(기본: 오버월드, 네더, 엔드)에 포함된 차원의 플레이어도 폭격한다. 습격은 여전히 오버월드만.
+- 천장이 있는 차원(네더)은 고도맵이 배드락 천장을 가리키므로, 플레이어 높이에서 그 칸의 바닥과 천장을 찾아 천장 바로 아래(최대 `tntDropHeight` 위)에서 떨어뜨린다. 그 칸이 막혀 있거나 공간이 2칸 미만이면 건너뛴다.
+- 엔드는 천장이 없어 오버월드와 같은 방식. 섬 밖 허공 칸에 떨어진 TNT는 공허로 떨어진다.
+- 폭격 TNT에는 `survival365_bomb` 태그를 붙이고, `PrimedTntMixin`(@ModifyArg)이 그 TNT의 폭발에만 `BombDamageCalculator`를 넣어 엔더 드래곤·드래곤 부위·엔드 수정에는 피해와 넉백을 주지 않는다. 블록 파괴·플레이어 피해는 바닐라 그대로. 플레이어가 직접 쓴 TNT는 영향 없음.
